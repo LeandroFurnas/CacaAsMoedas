@@ -1,0 +1,34 @@
+CAÇA ÀS MOEDAS
+
+Autor: Leandro Peixoto
+Jogo 10 - Caça às Moedas
+
+OBJETIVO
+Apanhar moedas e evitar o inimigo.
+
+REGRAS
+- Cada moeda vale 1 ponto e aparece noutra posicao aleatoria.
+- Tocar no inimigo retira uma vida.
+- Tens 10 segundos para apanhar cada moeda; se o tempo acabar, perdes uma vida.
+- Depois de perder uma vida, o jogador volta ao centro e o contador reinicia.
+- O jogador comeca com 3 vidas.
+- A velocidade do inimigo aumenta a cada 5 moedas.
+- O jogo termina quando as vidas chegam a zero.
+
+CONTROLOS
+- WASD ou setas: mover o jogador.
+- ESC: abrir o menu de pausa.
+- No menu de pausa, clicar em Retomar ou Sair do jogo.
+- R ou o botao Jogar novamente: reiniciar depois do fim do jogo.
+
+EXECUCAO
+Instalar pygame-ce: python -m pip install pygame-ce
+Executar: python jogo.py
+
+CONFIGURACAO
+No ficheiro settings.py, coin_time_limit altera o tempo disponivel para apanhar uma moeda.
+A opcao enemy_inside_arena controla o movimento do inimigo:
+- False: pode atravessar a muralha e ressalta nos limites do ecra.
+- True: fica dentro da arena.
+
+O jogo usa apenas formas geometricas e nao precisa de imagens nem sons.
