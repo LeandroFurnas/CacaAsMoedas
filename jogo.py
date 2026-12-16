@@ -69,8 +69,8 @@ class CacaAsMoedas:
         self.enemy.center = (bounds.centerx + 100, bounds.centery - 100)
         self.enemy.clamp_ip(bounds)
 
-        self.enemy_velocity = pygame.Vector2(1, 0.7)
-        self.enemy_velocity.scale_to_length(self.enemy_speed)
+        # O inimigo escolhe um destino aleatorio dentro dos seus limites.
+        self.enemy_target = self.choose_enemy_target()
         self.enemy_collision_ready = True
         self.place_coin()
 
@@ -105,7 +105,7 @@ class CacaAsMoedas:
 
             if self.state == "playing":
                 self.update_player()
-                self.update_enemy()
+                self.update_enemy(delta_time)
                 coin_collected, life_lost = self.check_collisions()
 
                 # O contador so avanca enquanto o jogo esta a decorrer.
@@ -176,48 +176,41 @@ class CacaAsMoedas:
             self.player.y += round(move.y)
         self.player.clamp_ip(self.play_area)
 
-    def update_enemy(self):
-        self.enemy.x += round(self.enemy_velocity.x)
-        self.enemy.y += round(self.enemy_velocity.y)
+    def choose_enemy_target(self):
+        """Escolher um destino aleatorio sem sair dos limites permitidos."""
         bounds = self.get_enemy_bounds()
+        half_width = self.enemy.width // 2
+        half_height = self.enemy.height // 2
 
-        hit_x = False
-        hit_y = False
-        if self.enemy.left < bounds.left:
-            self.enemy.left = bounds.left
-            self.enemy_velocity.x = abs(self.enemy_velocity.x)
-            hit_x = True
-        elif self.enemy.right > bounds.right:
-            self.enemy.right = bounds.right
-            self.enemy_velocity.x = -abs(self.enemy_velocity.x)
-            hit_x = True
+        min_x = bounds.left + half_width
+        max_x = bounds.right - half_width
+        min_y = bounds.top + half_height
+        max_y = bounds.bottom - half_height
 
-        if self.enemy.top < bounds.top:
-            self.enemy.top = bounds.top
-            self.enemy_velocity.y = abs(self.enemy_velocity.y)
-            hit_y = True
-        elif self.enemy.bottom > bounds.bottom:
-            self.enemy.bottom = bounds.bottom
-            self.enemy_velocity.y = -abs(self.enemy_velocity.y)
-            hit_y = True
+        return pygame.Vector2(
+            random.randint(min_x, max_x),
+            random.randint(min_y, max_y),
+        )
 
-        if hit_x or hit_y:
-            # Pequena mudanca aleatoria de direcao, mantendo a velocidade.
-            self.enemy_velocity.rotate_ip(random.uniform(
-                -self.settings.enemy_direction_change,
-                self.settings.enemy_direction_change,
-            ))
-            if hit_x:
-                if self.enemy.left == bounds.left:
-                    self.enemy_velocity.x = abs(self.enemy_velocity.x)
-                else:
-                    self.enemy_velocity.x = -abs(self.enemy_velocity.x)
-            if hit_y:
-                if self.enemy.top == bounds.top:
-                    self.enemy_velocity.y = abs(self.enemy_velocity.y)
-                else:
-                    self.enemy_velocity.y = -abs(self.enemy_velocity.y)
-            self.enemy_velocity.scale_to_length(self.enemy_speed)
+    def update_enemy(self, delta_time):
+        """Mover o inimigo para destinos aleatorios, sem ricochete ou teleportes."""
+        current_position = pygame.Vector2(self.enemy.center)
+        direction = self.enemy_target - current_position
+        distance = direction.length()
+
+        # A velocidade esta definida em pixels por imagem (a 60 FPS).
+        step = self.enemy_speed * delta_time * self.settings.fps
+
+        if distance <= step or distance == 0:
+            self.enemy.center = (
+                round(self.enemy_target.x),
+                round(self.enemy_target.y),
+            )
+            self.enemy_target = self.choose_enemy_target()
+        else:
+            movement = direction.normalize() * step
+            new_position = current_position + movement
+            self.enemy.center = (round(new_position.x), round(new_position.y))
 
     def check_collisions(self):
         coin_collected = False
@@ -236,7 +229,6 @@ class CacaAsMoedas:
                     self.enemy_speed + self.settings.enemy_speed_increase,
                     self.settings.enemy_max_speed,
                 )
-                self.enemy_velocity.scale_to_length(self.enemy_speed)
 
         if self.player.colliderect(self.enemy):
             if self.enemy_collision_ready:

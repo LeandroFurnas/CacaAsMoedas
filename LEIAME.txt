@@ -27,8 +27,11 @@ Executar: python jogo.py
 
 CONFIGURACAO
 No ficheiro settings.py, coin_time_limit altera o tempo disponivel para apanhar uma moeda.
-A opcao enemy_inside_arena controla o movimento do inimigo:
-- False: pode atravessar a muralha e ressalta nos limites do ecra.
-- True: fica dentro da arena.
+A opcao enemy_inside_arena controla a zona onde o inimigo se movimenta:
+- False: pode atravessar a muralha interior, mas fica dentro do ecra.
+- True: fica limitado ao interior da arena.
+
+O inimigo desloca-se continuamente para destinos aleatorios. Quando chega a
+um destino, escolhe outro. Nao ricocheteia nem reaparece do lado oposto.
 
 O jogo usa apenas formas geometricas e nao precisa de imagens nem sons.
